@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AnimeFlix — Catálogo de Animes</title>
+  <meta name="description" content="AnimeFlix: descubra animes em alta, estreias recentes e próximos lançamentos, monte sua lista e acompanhe seus episódios.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-conteudo">
+      <a class="logo" href="#" id="logo">Anime<span>Flix</span></a>
+      <form class="busca" id="form-busca" role="search">
+        <input type="search" id="campo-busca" placeholder="Buscar anime por nome..." aria-label="Buscar anime por nome" autocomplete="off">
+        <button type="submit">Buscar</button>
+      </form>
+      <nav class="menu">
+        <button type="button" data-rota="inicio" class="ativo">Início</button>
+        <button type="button" data-rota="catalogo">Catálogo</button>
+        <button type="button" data-rota="minha-lista">Minha lista <span id="contador-lista">(0)</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Mensagem de erro amigável quando a API falha -->
+    <p class="aviso" id="aviso" hidden></p>
+
+    <!-- ============ TELA: INÍCIO ============ -->
+    <section id="tela-inicio">
+      <section class="destaque" id="destaque" aria-label="Anime em destaque">
+        <div class="destaque-texto">
+          <p class="destaque-rotulo">#1 em alta</p>
+          <h1 id="destaque-titulo">Carregando...</h1>
+          <p class="destaque-meta" id="destaque-meta"></p>
+          <p class="destaque-sinopse" id="destaque-sinopse"></p>
+          <div class="destaque-acoes">
+            <button type="button" class="botao botao-principal" id="destaque-detalhes">Ver detalhes</button>
+            <button type="button" class="botao" id="destaque-lista">+ Minha lista</button>
+          </div>
+        </div>
+        <img class="destaque-capa" id="destaque-capa" src="" alt="" hidden>
+      </section>
+
+      <section class="secao">
+        <h2>Em alta agora</h2>
+        <div class="grade" id="grade-em-alta"></div>
+      </section>
+
+      <section class="secao">
+        <h2>Estreias recentes</h2>
+        <p class="secao-descricao">Os lançamentos mais novos do ano.</p>
+        <div class="grade" id="grade-estreias"></div>
+      </section>
+
+      <section class="secao">
+        <h2>Em breve</h2>
+        <p class="secao-descricao">Próximos lançamentos, em ordem de estreia.</p>
+        <div class="grade" id="grade-em-breve"></div>
+      </section>
+
+      <section class="secao">
+        <h2>Explorar por gênero</h2>
+        <div class="chips" id="chips-generos"></div>
+      </section>
+    </section>
+
+    <!-- ============ TELA: CATÁLOGO ============ -->
+    <section id="tela-catalogo" hidden>
+      <h1>Catálogo</h1>
+      <div class="filtros">
+        <label>
+          Gênero
+          <select id="filtro-genero">
+            <option value="">Todos os gêneros</option>
+          </select>
+        </label>
+        <label>
+          Ano de lançamento
+          <select id="filtro-ano">
+            <option value="">Todos os anos</option>
+          </select>
+        </label>
+        <label>
+          Ordenar por
+          <select id="ordenar">
+            <option value="popularidade">Popularidade</option>
+            <option value="nota">Nota</option>
+            <option value="recentes">Mais recentes</option>
+          </select>
+        </label>
+      </div>
+      <p class="resultado-contagem" id="contagem-resultados"></p>
+      <div class="grade" id="grade-catalogo"></div>
+      <div class="centralizar">
+        <button type="button" class="botao botao-principal" id="carregar-mais">Carregar mais</button>
+      </div>
+    </section>
+
+    <!-- ============ TELA: MINHA LISTA ============ -->
+    <section id="tela-minha-lista" hidden>
+      <h1>Minha lista</h1>
+      <p class="secao-descricao">Seus animes salvos, com progresso de episódios e sua nota. Tudo fica salvo neste navegador.</p>
+      <div class="abas-lista">
+        <button type="button" data-status="todos" class="ativo">Todos</button>
+        <button type="button" data-status="quero-assistir">Quero assistir</button>
+        <button type="button" data-status="assistindo">Assistindo</button>
+        <button type="button" data-status="concluido">Concluído</button>
+      </div>
+      <div class="grade" id="grade-minha-lista"></div>
+      <p class="vazio" id="lista-vazia" hidden>Sua lista está vazia. Explore o catálogo e toque em "+ Minha lista" nos animes que você quer acompanhar.</p>
+    </section>
+  </main>
+
+  <!-- ============ MODAL DE DETALHES ============ -->
+  <div class="modal-fundo" id="modal-fundo" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+      <button type="button" class="modal-fechar" id="modal-fechar" aria-label="Fechar">✕</button>
+      <img class="modal-banner" id="modal-banner" src="" alt="" hidden>
+      <div class="modal-conteudo">
+        <h2 id="modal-titulo"></h2>
+        <p class="modal-meta" id="modal-meta"></p>
+        <p id="modal-sinopse"></p>
+
+        <div class="modal-acoes">
+          <label>
+            Status na minha lista
+            <select id="modal-status">
+              <option value="quero-assistir">Quero assistir</option>
+              <option value="assistindo">Assistindo</option>
+              <option value="concluido">Concluído</option>
+            </select>
+          </label>
+          <div class="estrelas" id="modal-estrelas" aria-label="Sua nota de 1 a 5 estrelas">
+            <button type="button" data-nota="1" aria-label="1 estrela">★</button>
+            <button type="button" data-nota="2" aria-label="2 estrelas">★</button>
+            <button type="button" data-nota="3" aria-label="3 estrelas">★</button>
+            <button type="button" data-nota="4" aria-label="4 estrelas">★</button>
+            <button type="button" data-nota="5" aria-label="5 estrelas">★</button>
+          </div>
+          <button type="button" class="botao" id="modal-salvar-lista">Salvar na minha lista</button>
+          <button type="button" class="botao botao-perigo" id="modal-remover-lista" hidden>Remover da lista</button>
+        </div>
+
+        <div id="modal-trailer" hidden>
+          <h3>Trailer</h3>
+          <div class="video">
+            <iframe id="modal-trailer-video" src="" title="Trailer do anime" allowfullscreen></iframe>
+          </div>
+        </div>
+
+        <div id="modal-onde-assistir" hidden>
+          <h3>Onde assistir</h3>
+          <p class="secao-descricao">O AnimeFlix não hospeda os vídeos. Assista aos episódios completos nos serviços oficiais:</p>
+          <ul class="links-assistir" id="modal-links-assistir"></ul>
+        </div>
+
+        <div>
+          <h3>Episódios <span id="modal-total-episodios"></span></h3>
+          <p class="modal-progresso" id="modal-progresso" hidden></p>
+          <ul class="lista-episodios" id="modal-episodios"></ul>
+          <div class="centralizar">
+            <button type="button" class="botao" id="modal-mais-episodios" hidden>Carregar mais episódios</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="rodape">
+    <p>AnimeFlix — feito para quem ama anime. Dados do catálogo: <a href="https://kitsu.io" target="_blank" rel="noopener">Kitsu</a>. Os vídeos completos ficam nos serviços oficiais de streaming.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
