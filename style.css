@@ -16,6 +16,10 @@
   --vermelho: #e50914;
   --vermelho-escuro: #b00610;
   --borda: #333333;
+  /* Dourado das notas: #ffc107 tem contraste alto sobre o fundo escuro.
+     (O dourado #8a5a00 da versão hospedada vale para o modo claro;
+     esta versão standalone é só escura, então ele não se aplica aqui.)
+     O menor texto do site é 13px, acima do mínimo de 12px. */
   --amarelo: #ffc107;
 }
 
@@ -92,6 +96,7 @@ a { color: #ff5a5a; }
 .menu { display: flex; gap: 8px; }
 
 .menu button {
+  min-height: 44px;
   padding: 8px 12px;
   border: 1px solid transparent;
   border-radius: 6px;
@@ -186,6 +191,7 @@ h3 { font-size: 18px; margin: 24px 0 8px; }
 /* ---------- Botões ---------- */
 
 .botao {
+  min-height: 44px;
   padding: 10px 18px;
   border: 1px solid var(--borda);
   border-radius: 6px;
@@ -245,6 +251,48 @@ h3 { font-size: 18px; margin: 24px 0 8px; }
   overflow: hidden;
 }
 
+/* Botão × para remover da lista direto no cartão (só na Minha lista).
+   O clique pede confirmação dentro do próprio cartão. */
+.cartao { position: relative; }
+
+.cartao-remover {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cartao-remover:hover { background: var(--vermelho); }
+
+.cartao-confirmar {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  text-align: center;
+  background: rgba(15, 15, 15, 0.95);
+  border-radius: 10px;
+}
+
+.cartao-confirmar p { margin: 0; font-weight: bold; }
+
 .cartao-meta {
   color: var(--texto-suave);
   font-size: 13px;
@@ -276,6 +324,7 @@ h3 { font-size: 18px; margin: 24px 0 8px; }
 }
 
 .chips button {
+  min-height: 44px;
   padding: 8px 16px;
   border: 1px solid var(--borda);
   border-radius: 999px;
@@ -287,7 +336,9 @@ h3 { font-size: 18px; margin: 24px 0 8px; }
 
 .chips button:hover { border-color: var(--vermelho); }
 
-/* ---------- Filtros do catálogo ---------- */
+/* A seta só aparece no celular, junto com a rolagem horizontal
+   (regra dentro do @media abaixo). No PC ela fica escondida. */
+.chips-seta { display: none; }
 
 .filtros {
   display: flex;
@@ -362,8 +413,8 @@ h3 { font-size: 18px; margin: 24px 0 8px; }
   top: 12px;
   right: 12px;
   z-index: 2;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border: none;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.7);
@@ -412,7 +463,13 @@ h3 { font-size: 18px; margin: 24px 0 8px; }
   color: var(--borda);
   font-size: 26px;
   cursor: pointer;
-  padding: 0 2px;
+  /* Área de toque de 44x44 px para a nota de 1 a 5 estrelas. */
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .estrelas button.selecionada { color: var(--amarelo); }
@@ -501,13 +558,55 @@ h3 { font-size: 18px; margin: 24px 0 8px; }
 
 /* ---------- Celular ---------- */
 
+/* Evita que o conteúdo fique escondido sob o topo fixo ao rolar. */
+html { scroll-padding-top: 140px; }
+
 @media (max-width: 640px) {
   .topo-conteudo { gap: 10px; }
   .logo { font-size: 24px; }
+  /* A busca do topo ocupa a linha inteira no celular, sempre visível. */
   .busca { order: 3; flex-basis: 100%; }
   .destaque { padding: 24px 20px; min-height: 280px; }
   .destaque h1 { font-size: 28px; }
   .grade { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .modal-conteudo { padding: 16px 16px 24px; }
   .lista-episodios img { width: 72px; height: 40px; }
+
+  /* Gêneros da Início: uma linha só, com rolagem horizontal,
+     fade na borda direita e seta indicando que dá para rolar. */
+  .chips-rolagem { position: relative; }
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-right: 36px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 36px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 36px), transparent 100%);
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips-seta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 44px;
+    font-size: 26px;
+    color: var(--texto-suave);
+    pointer-events: none;
+  }
+
+  /* Filtros do catálogo: Gênero numa linha própria e
+     Ano/Ordenar numa linha separada abaixo, sem colisão. */
+  .filtros {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .filtros label:first-child { grid-column: 1 / -1; }
+  .filtros select { width: 100%; }
 }

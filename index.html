@@ -62,7 +62,12 @@
 
       <section class="secao">
         <h2>Explorar por gênero</h2>
-        <div class="chips" id="chips-generos"></div>
+        <!-- No celular os gêneros rolam na horizontal (uma linha só),
+             com fade e seta indicando a rolagem; no PC eles quebram linha. -->
+        <div class="chips-rolagem">
+          <div class="chips" id="chips-generos"></div>
+          <span class="chips-seta" aria-hidden="true">›</span>
+        </div>
       </section>
     </section>
 

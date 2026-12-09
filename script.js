@@ -221,11 +221,65 @@ function criarCartao(anime, opcoes) {
 
   cartao.appendChild(corpo);
 
-  cartao.addEventListener('click', function () { abrirDetalhes(anime); });
+  // Botão × para remover da lista direto no cartão (só na Minha lista).
+  // O clique pede confirmação dentro do próprio cartão.
+  if (opcoes.permitirRemover) {
+    var remover = document.createElement('button');
+    remover.type = 'button';
+    remover.className = 'cartao-remover';
+    remover.setAttribute('aria-label', 'Remover ' + tituloDe(anime) + ' da lista');
+    remover.textContent = '×';
+    remover.addEventListener('click', function (e) {
+      e.stopPropagation();
+      mostrarConfirmacaoRemover(cartao, anime);
+    });
+    cartao.appendChild(remover);
+  }
+
+  cartao.addEventListener('click', function (e) {
+    // Cliques nos botões dentro do cartão (×, confirmação) não abrem os detalhes.
+    if (e.target.closest('button')) return;
+    abrirDetalhes(anime);
+  });
   cartao.addEventListener('keydown', function (e) {
+    if (e.target !== cartao) return;
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirDetalhes(anime); }
   });
   return cartao;
+}
+
+/* Confirmação de remoção dentro do próprio cartão da Minha lista. */
+function mostrarConfirmacaoRemover(cartao, anime) {
+  if (cartao.querySelector('.cartao-confirmar')) return;
+  var caixa = document.createElement('div');
+  caixa.className = 'cartao-confirmar';
+
+  var texto = document.createElement('p');
+  texto.textContent = 'Remover da sua lista?';
+  caixa.appendChild(texto);
+
+  var sim = document.createElement('button');
+  sim.type = 'button';
+  sim.className = 'botao botao-perigo';
+  sim.textContent = 'Sim, remover';
+  sim.addEventListener('click', function (e) {
+    e.stopPropagation();
+    removerDaLista(anime.id);
+    carregarMinhaLista();
+  });
+  caixa.appendChild(sim);
+
+  var nao = document.createElement('button');
+  nao.type = 'button';
+  nao.className = 'botao';
+  nao.textContent = 'Cancelar';
+  nao.addEventListener('click', function (e) {
+    e.stopPropagation();
+    caixa.remove();
+  });
+  caixa.appendChild(nao);
+
+  cartao.appendChild(caixa);
 }
 
 function preencherGrade(idGrade, animes, opcoes) {
@@ -379,7 +433,7 @@ async function carregarMinhaLista() {
     var entrada = entradas[i];
     try {
       var resposta = await kitsu('/anime/' + entrada.id);
-      grade.appendChild(criarCartao(resposta.data, { mostrarProgresso: true }));
+      grade.appendChild(criarCartao(resposta.data, { mostrarProgresso: true, permitirRemover: true }));
     } catch (e) {
       // Se a API falhar para um item, mostra o cartão com os dados salvos
       grade.appendChild(criarCartao({
@@ -391,7 +445,7 @@ async function carregarMinhaLista() {
           averageRating: null,
           posterImage: { medium: entrada.poster }
         }
-      }, { mostrarProgresso: true }));
+      }, { mostrarProgresso: true, permitirRemover: true }));
     }
   }
 }
@@ -566,6 +620,9 @@ function atualizarProgressoModal() {
 
 function alternarEpisodioAssistido(numero) {
   if (!animeAberto) return;
+  // Cada episódio é marcado/desmarcado individualmente: a lista
+  // "assistidos" guarda os números, então desmarcar um episódio
+  // não afeta os outros e o progresso volta ao episódio anterior.
   // Marcar episódio exige estar na lista; se ainda não estiver, entra como "assistindo"
   var entrada = adicionarNaLista(animeAberto, 'assistindo');
   var i = entrada.assistidos.indexOf(numero);

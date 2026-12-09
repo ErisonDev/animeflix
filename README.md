@@ -2,6 +2,15 @@
 
 Site pessoal de catálogo de animes, em português, estilo streaming. Descubra animes em alta, estreias recentes e próximos lançamentos, explore o catálogo com busca e filtros, veja detalhes de cada anime (sinopse, nota, data de estreia e lista de episódios) e monte a sua lista com progresso de episódios e nota de 1 a 5 estrelas.
 
+## Atualização — 09/12/2026
+
+- **Busca sempre visível:** a busca já ficava no topo do site e leva ao Catálogo com o termo pesquisado; no celular ela ocupa a linha inteira, sempre visível.
+- **Gêneros no celular:** na Início, a linha de gêneros rola na horizontal numa linha só, com fade e seta indicando a rolagem. No Catálogo, o filtro de Gênero fica numa linha própria e Ano/Ordenar numa linha separada abaixo, sem colisão nem corte sob o topo fixo.
+- **Alvos de toque de 44px:** estrelas da nota, botões, botões do menu e botão de fechar do modal com área mínima de 44x44 px. (A versão standalone não tem os pontinhos do destaque/carrossel da versão hospedada, então não havia pontos para ampliar.)
+- **Contraste:** esta versão é só de tema escuro; o dourado das notas (#ffc107) já tem contraste alto sobre o fundo escuro e o menor texto do site é 13px, acima do mínimo de 12px. O dourado #8a5a00 da versão hospedada vale para o modo claro e não se aplica aqui.
+- **Remover no cartão:** na Minha lista, cada cartão tem um botão × que pede confirmação dentro do próprio cartão antes de remover.
+- **Desmarcar episódio:** cada episódio é marcado/desmarcado individualmente no detalhe; desmarcar um não afeta os outros e o progresso volta ao episódio anterior.
+
 ## O que o site faz
 
 - **Início:** anime nº 1 em alta em destaque, seção "Em alta agora", "Estreias recentes", "Em breve" e atalhos por gênero.
